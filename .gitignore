@@ -1,0 +1,9 @@
+# secrets - never commit
+.env
+
+# python
+.venv/
+__pycache__/
+
+# macOS
+.DS_Store
