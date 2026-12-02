@@ -73,6 +73,13 @@ Center of frame means face forward. Edges of frame mean full left or right sweep
 
 The greeting gestures above are all expressed as base-rotation wiggles because the fake arm has one joint. The deliberate future work is the richer vocabulary those gestures stand for: a fingertip point, a palm-inclusive wave, a curled "come here" finger, a thumbs up for a good question, a thumbs down for whoever took the last coffee. :) Those need a wrist and a gripper to exist as hand shapes, which the real SO-101 has. They are scripted joint trajectories triggered during the hold phase, nothing more, so adding them does not change the control loop's structure. A playful policy variant: pick the thumbs down only for people who walk past without stopping.
 
+## What I would do differently on a real arm
+
+- Real kinematics: replace the linear pixels-to-degrees mapping with a real 3D position for the person (depth or stereo estimate) and inverse kinematics, with proper reachability checks rather than a one-joint clamp.
+- Safety: joint velocity and acceleration limits, an estop path, and no motion through the space where booth visitors are standing.
+- Calibration: a real camera-to-arm calibration instead of the same-axis assumption, since on hardware they never actually share an axis.
+- Detection quality: person tracking IDs across frames, so each passerby is greeted exactly once rather than re-acknowledged.
+
 ## Running it
 
 Requirements: Python 3.10+, a Viam machine with the three resources above configured (fake arm named `arm`, webcam named `cam`, vision service named `people_detector`), and viam-server running on the machine with the webcam. The spoken greeting uses macOS `say`; on other systems Greeter runs identically, just silently.
@@ -111,3 +118,9 @@ Recorded while building, in case it saves the reviewer time:
 - Detection coordinates are raw pixels, not 0..1 fractions. The first version of the mapping assumed normalized coordinates and, with no position logging, silently saturated at the +90 degree clamp for anyone in frame; it still "worked" visually because pinning at an extreme looks like motion. Adding a once-per-second telemetry line of target x, desired angle, and current angle exposed it immediately. Fix reads the frame size from `cam.get_images()` and normalizes. Lesson applied: log the actual numbers, not just state transitions.
 - More SDK drift found while fixing the above: `cam.get_image()` no longer exists (use `get_images()`, whose `NamedImage` exposes `width`/`height` directly).
 - macOS camera permission: viam-server was launched from iTerm, so macOS grants camera access to iTerm (the host app), and viam-server does not appear under System Settings > Privacy & Security > Camera. If the camera component opens but times out on every frame read, restart viam-server in the already-authorized terminal; a denial seems to be cached by the running process and a fresh process inherits the working grant.
+
+## Feedback on the docs and SDK
+
+- The docs-first `RobotClient.create` pattern and the app-generated snippet disagree with the current SDK; a version note on the docs pages would have saved a debugging cycle.
+- The Registry's so101 module exposes its real (serial) arm model under the generic name `arm`, with the simulated variant under a different name. A "simulated / requires hardware" badge on module pages would have prevented the misstep.
+- Once running, the overall flow (local viam-server + cloud config UI + SDK) works well. The config-block model made the camera and arm trivial; the vision service's two-block dependency (ML model service plus vision service referencing it) was the least discoverable part, and the app's inline error eventually pointed the right way.
