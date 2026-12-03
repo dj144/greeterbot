@@ -79,7 +79,7 @@ The greeting gestures above are all expressed as base-rotation wiggles because t
 - Safety: joint velocity and acceleration limits, an estop path, and no motion through the space where booth visitors are standing.
 - Calibration: a real camera-to-arm calibration instead of the same-axis assumption, since on hardware they never actually share an axis.
 - Detection quality: person tracking IDs across frames, so each passerby is greeted exactly once rather than re-acknowledged.
-- Deployment: move viam-server and the camera onto a headless Raspberry Pi mounted at the booth, so the greeter runs as a fixed fixture rather than a laptop setup. The script itself is unchanged; it connects over the network either way.
+- Deployment: move viam-server and the camera onto a headless Raspberry Pi or ZimaBoard mounted at the booth, so the greeter runs as a fixed fixture rather than a laptop setup. The script itself is unchanged; it connects over the network either way.
 
 ## Running it
 
